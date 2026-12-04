@@ -4,7 +4,6 @@ import time
 import re
 from datetime import datetime
 
-# --- CONFIGURAZIONE ---
 BAUD_RATE = 9600
 PORTA = None
 N_SECTORS = 8    # N sectors as in config.h of the radar subsystem

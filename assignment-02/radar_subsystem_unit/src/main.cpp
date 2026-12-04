@@ -69,6 +69,7 @@ void setup() {
 
   Display *display = new Display();
   display->init();                        // avvia I2C e accende la retroilluminazione
+  display->backLightOff();
   scheduler.addTask(new DisplayTask(&ctx, display));
 
   scheduler.addTask(new CommTask(&ctx));

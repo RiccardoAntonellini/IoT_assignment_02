@@ -15,22 +15,22 @@ Context ctx;
 
 int idleTimeMs = 0;
 
-// stacca subito l'interrupt altrimenti con il pin low si rilancerebbe di continuo e bloccherebbe tutto
+// interrupt disabled
 void wakeUpHandler() {
   detachInterrupt(digitalPinToInterrupt(START_BUTTON_PIN));
 }
 
 void goToSleep() {
-  Serial.flush();// svuota buffer seriale
-  set_sleep_mode(SLEEP_MODE_PWR_DOWN);// cpu + timer fermi
-  noInterrupts();// evita che il pulsante venga premuto tra prep e sleep
+  Serial.flush();// buffer empty
+  set_sleep_mode(SLEEP_MODE_PWR_DOWN);// all peripherals off, only external interrupt can wake up
+  noInterrupts();// disable interrupts to avoid race conditions
   sleep_enable();
-  attachInterrupt(digitalPinToInterrupt(START_BUTTON_PIN), wakeUpHandler, LOW);// pin 2 low allora si sveglia
+  attachInterrupt(digitalPinToInterrupt(START_BUTTON_PIN), wakeUpHandler, LOW);// if pin 2 is pressed, wake up 
   interrupts();
-  sleep_cpu();// mcu si ferma qui finché non si preme start
+  sleep_cpu();// mcu to sleep
 
   sleep_disable();
-  scheduler.resync();// sincronizza nuovamente il timer millis così che il ritmo dei tick rimanga regolare
+  scheduler.resync();// timer reset
 }
 
 void setup() {
@@ -66,7 +66,8 @@ void setup() {
   scheduler.addTask(new TempTask(&ctx, tempSensor));
 
   Display *display = new Display();
-  display->init();
+  display->init();                      
+  display->backLightOff();
   scheduler.addTask(new DisplayTask(&ctx, display));
 
   scheduler.addTask(new CommTask(&ctx));
